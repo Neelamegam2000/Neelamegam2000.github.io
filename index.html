@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neelamegam V · Backend Engineer</title>
+<meta name="description" content="Neelamegam V — backend engineer building payments (UPI), identity and KYC systems in Java at Zoho Payments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg-2:#f6f7f5; --card:#ffffff; --ink:#111312; --ink-2:#555b58; --ink-3:#8b918e; --rule:#e5e8e6;
+  --accent:#0f8a5f; --accent-soft:#e3f3ec;
+  --l-kyc:#0f8a5f; --l-risk:#d14b3a; --l-plat:#2f6fdb; --l-upi:#6b3fd4; --l-ops:#6f757c; --l-ai:#d0901a;
+  --sans:'Poppins',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --radius:18px; --max:1140px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1110; --bg-2:#161917; --card:#171a18; --ink:#eef1ef; --ink-2:#a7aeaa; --ink-3:#737a76; --rule:#272c29;
+  --accent:#34c48b; --accent-soft:rgba(52,196,139,.12);
+  --l-kyc:#34c48b; --l-risk:#ef6b58; --l-plat:#5b93f0; --l-upi:#9a77ee; --l-ops:#9aa0a6; --l-ai:#eab045;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1110; --bg-2:#161917; --card:#171a18; --ink:#eef1ef; --ink-2:#a7aeaa; --ink-3:#737a76; --rule:#272c29;
+  --accent:#34c48b; --accent-soft:rgba(52,196,139,.12);
+  --l-kyc:#34c48b; --l-risk:#ef6b58; --l-plat:#5b93f0; --l-upi:#9a77ee; --l-ops:#9aa0a6; --l-ai:#eab045;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+section{padding:110px 0 40px;scroll-margin-top:40px}
+.eyebrow{text-align:center;color:var(--ink-2);font-weight:500;font-size:.95rem}
+.title{text-align:center;font-size:clamp(2rem,5vw,2.9rem);font-weight:700;letter-spacing:-.01em;margin:2px 0 48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 .9rem var(--sans);padding:.85rem 1.5rem;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:.2s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{font-size:1.5rem;font-weight:500}
+.menu{display:flex;gap:34px;list-style:none;align-items:center}
+.menu a{font-size:1rem;color:var(--ink);position:relative}
+.menu a::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:2px;background:var(--accent);transition:width .25s}
+.menu a:hover::after{width:100%}
+.burger{display:none;background:none;border:0;cursor:pointer;width:32px;height:24px;position:relative}
+.burger span{position:absolute;left:0;width:100%;height:2px;background:var(--ink);transition:.3s}
+.burger span:nth-child(1){top:2px}.burger span:nth-child(2){top:11px}.burger span:nth-child(3){top:20px}
+.open .burger span:nth-child(1){top:11px;transform:rotate(45deg)}
+.open .burger span:nth-child(2){opacity:0}
+.open .burger span:nth-child(3){top:11px;transform:rotate(-45deg)}
+@media (max-width:820px){
+  .burger{display:block}
+  .menu{position:absolute;top:76px;right:20px;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px;min-width:190px;box-shadow:0 12px 30px rgba(0,0,0,.08);opacity:0;pointer-events:none;transform:translateY(-6px);transition:.2s}
+  .menu a{display:block;padding:10px 14px}
+  .open .menu{opacity:1;pointer-events:auto;transform:none}
+}
+
+/* hero */
+.hero{display:flex;align-items:center;justify-content:center;gap:72px;min-height:calc(100vh - 76px);padding:40px 0 60px}
+.avatar{position:relative;width:300px;height:300px;flex:none}
+.avatar .disc{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--bg-2),var(--rule));display:grid;place-items:center;font-size:6.2rem;font-weight:600;letter-spacing:-.04em;color:var(--ink)}
+.avatar .ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed var(--rule);animation:spin 40s linear infinite}
+.avatar .badge{position:absolute;right:6px;bottom:22px;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:7px 14px 7px 8px;font-size:.82rem;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.badge i{width:22px;height:22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:.8rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro{text-align:center}
+.intro .hello{font-weight:600;color:var(--ink-2)}
+.intro h1{font-size:clamp(2.6rem,6vw,3.6rem);font-weight:700;line-height:1.1;margin:4px 0 6px}
+.intro .role{font-size:clamp(1.2rem,2.6vw,1.6rem);font-weight:600;color:var(--ink-2)}
+.intro .status{display:inline-flex;align-items:center;gap:8px;margin:18px 0 22px;font:500 .78rem var(--mono);color:var(--ink-2);background:var(--bg-2);border:1px solid var(--rule);padding:6px 12px;border-radius:8px}
+.intro .status b{color:var(--accent);font-weight:500}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.intro .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.socials{display:flex;gap:14px;justify-content:center;margin-top:20px}
+.socials a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);transition:.2s}
+.socials a:hover{background:var(--accent)}
+.socials svg{width:18px;height:18px;fill:currentColor}
+@media (max-width:820px){.hero{flex-direction:column;gap:40px;min-height:auto;padding-top:30px}.avatar{width:220px;height:220px}.avatar .disc{font-size:4.4rem}}
+
+/* about */
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:26px 22px;text-align:center}
+.box .ico{width:40px;height:40px;margin:0 auto 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.box .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.box h3{font-size:1.1rem;font-weight:600}
+.box p{color:var(--ink-2);font-size:.93rem}
+.about-text{max-width:820px;margin:34px auto 0;color:var(--ink-2);text-align:center}
+.about-text strong{color:var(--ink);font-weight:600}
+@media (max-width:820px){.about{grid-template-columns:1fr}}
+
+/* roadmap */
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-24px 0 22px}
+.legend button{display:inline-flex;align-items:center;gap:8px;font:500 .82rem var(--sans);padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;transition:.2s}
+.legend button i{width:18px;height:4px;border-radius:2px}
+.legend button.on{border-color:var(--ink)}
+.map-shell{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#map{display:block;width:100%;min-width:1080px;height:auto}
+.trk{fill:none;stroke-width:6;stroke-linecap:round;transition:opacity .3s}
+.trk-future{fill:none;stroke-width:3;stroke-dasharray:4 8;stroke-linecap:round;opacity:.55;transition:opacity .3s}
+.stn{cursor:pointer;transition:opacity .3s}
+.stn circle{fill:var(--card);stroke-width:3.5;transition:r .2s}
+.stn:hover circle,.stn.sel circle{r:10}
+.stn.sel circle{fill:currentColor}
+.stn text{font:500 11.5px var(--sans);fill:var(--ink);text-anchor:middle;pointer-events:none}
+.dim{opacity:.14}
+.axis text{font:500 11px var(--mono);fill:var(--ink-3)}
+.axis line{stroke:var(--rule);stroke-width:1.5}
+.now line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 5}
+.now text{font:600 11px var(--mono);fill:var(--ink)}
+.hub circle{fill:var(--card);stroke:var(--ink);stroke-width:3.5}
+.hub text{font:600 12px var(--sans);fill:var(--ink)}
+.train{opacity:.95}
+.map-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--rule);font:500 .75rem var(--mono);color:var(--ink-3);flex-wrap:wrap}
+.detail{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:start;background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--radius);padding:24px 26px;margin-top:18px}
+.detail .tag{display:inline-flex;align-items:center;gap:8px;font:500 .75rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.detail .tag i{width:12px;height:12px;border-radius:50%}
+.detail h3{font-size:1.4rem;font-weight:600;margin:4px 0 6px}
+.detail p{color:var(--ink-2);max-width:68ch}
+.detail .impact{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;text-align:center;min-width:170px}
+.detail .impact b{display:block;font-size:1.5rem;font-weight:700;line-height:1.2}
+.detail .impact span{font-size:.8rem;color:var(--ink-2)}
+.detail .stepper{display:flex;flex-direction:column;gap:6px}
+.detail .stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font-size:1rem}
+.detail .stepper button:hover{border-color:var(--ink)}
+@media (max-width:820px){.detail{grid-template-columns:1fr}.detail .stepper{flex-direction:row}}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.skills .box{text-align:left;padding:28px}
+.skills h3{text-align:center;color:var(--ink-2);font-size:1.15rem;margin-bottom:22px}
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px}
+.skill{display:flex;gap:10px;align-items:flex-start}
+.skill svg{width:20px;height:20px;flex:none;margin-top:3px;fill:var(--accent)}
+.skill b{display:block;font-weight:600;font-size:.98rem;line-height:1.3}
+.skill span{color:var(--ink-2);font-size:.83rem}
+@media (max-width:820px){.skills{grid-template-columns:1fr}}
+@media (max-width:420px){.skill-grid{grid-template-columns:1fr}}
+
+/* projects: receipts */
+.receipts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.receipt{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:24px 22px 22px;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.receipt:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.07)}
+.receipt .head{display:flex;justify-content:space-between;align-items:center;font:500 .7rem var(--mono);color:var(--ink-3);letter-spacing:.04em}
+.chip{font:600 .68rem var(--mono);letter-spacing:.05em;padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.chip.building{background:color-mix(in srgb,var(--l-upi) 14%,transparent);color:var(--l-upi)}
+.receipt h3{font-size:1.2rem;font-weight:600;margin:14px 0 4px}
+.receipt .sub{color:var(--ink-2);font-size:.88rem;margin-bottom:14px}
+.perf{border:0;border-top:1.5px dashed var(--rule);margin:4px -22px 14px;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--rule)}
+.perf::before{left:-10px;clip-path:inset(0 0 0 50%)}
+.perf::after{right:-10px;clip-path:inset(0 50% 0 0)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;padding:5px 0}
+.kv span{color:var(--ink-3)}
+.kv b{font-weight:500;text-align:right}
+.receipt .total{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule)}
+.receipt .total span{font-size:.8rem;color:var(--ink-3)}
+.receipt .total{gap:12px}
+.receipt .total span{white-space:nowrap}
+.receipt .total b{font-size:1.05rem;font-weight:700;color:var(--accent);text-align:right;line-height:1.3}
+.receipt .links{display:flex;gap:10px;margin-top:16px}
+.receipt .links .btn{padding:.55rem 1rem;font-size:.8rem;flex:1}
+
+/* contact */
+.contact{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.contact a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:14px 24px;font-weight:500;transition:.2s}
+.contact a:hover{border-color:var(--ink)}
+.contact svg{width:22px;height:22px;fill:var(--ink)}
+footer{padding:80px 0 40px;text-align:center}
+footer ul{display:flex;gap:28px;justify-content:center;list-style:none;margin-bottom:18px;flex-wrap:wrap}
+footer small{color:var(--ink-3)}
+.theme{position:fixed;right:18px;bottom:18px;z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.train{display:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">Neelamegam V</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <ul class="menu" id="menu">
+      <li><a href="#about">About</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="wrap hero" id="top">
+  <div class="avatar" aria-hidden="true">
+    <div class="ring"></div>
+    <div class="disc">NV</div>
+    <div class="badge"><i>✓</i>KYC verified</div>
+  </div>
+  <div class="intro">
+    <p class="hello">Hello, I'm</p>
+    <h1>Neelamegam V</h1>
+    <p class="role">Backend Engineer · Payments &amp; Identity</p>
+    <div class="status"><span class="dot-live"></span>status: <b>SUCCESS</b> · building the UPI Switch at Zoho Payments</div>
+    <div class="ctas">
+      <a class="btn" href="resume.pdf" download>Download CV</a>
+      <a class="btn solid" href="#contact">Contact Info</a>
+    </div>
+    <div class="socials">
+      <a href="https://www.linkedin.com/in/neelamegam-v" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.65-1.61-2.65-1.62 0-1.86 1.26-1.86 2.56v4.93h-4v-11z"/></svg></a>
+      <a href="https://github.com/Neelamegam2000" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <p class="eyebrow">Get To Know More</p>
+    <h2 class="title">About Me</h2>
+    <div class="about">
+      <div class="box">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V4h8v3"/></svg></div>
+        <h3>Experience</h3>
+        <p><span id="yrs">4+</span> years · Zoho Payments<br>Member Technical Staff</p>
+      </div>
+      <div class="box">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg></div>
+        <h3>Education</h3>
+        <p>B.E. Computer Science<br>Velammal Engineering College · CGPA 8.8</p>
+      </div>
+      <div class="box">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/></svg></div>
+        <h3>Leadership</h3>
+        <p>Mentoring 2–3 junior engineers<br>Led the India KYC build independently</p>
+      </div>
+    </div>
+    <p class="about-text">I'm a backend engineer who builds <strong>secure, fault-tolerant microservices in Java and Spring Boot</strong> for payments and identity verification. Right now I'm building a <strong>UPI Switch with direct NPCI integration</strong> for Pay, Collect and AutoPay mandates, and a <strong>Centralized Identity Suite</strong> that multiple Zoho products have adopted without changing their core systems. Before that I built RBI-compliant KYC, Video KYC and CKYCR platforms for India and the US, along with the fraud, risk and audit systems around them. I care about the parts of a system that must never be wrong: idempotency, state, reconciliation and a clear audit trail.</p>
+  </div>
+</section>
+
+<!-- JOURNEY / ROADMAP -->
+<section id="journey">
+  <div class="wrap">
+    <p class="eyebrow">Ride Along My</p>
+    <h2 class="title">Journey</h2>
+    <div class="legend" id="legend"></div>
+    <div class="map-shell">
+      <div class="map-scroll"><svg id="map" viewBox="0 0 1200 470" role="img" aria-label="Career roadmap drawn as a metro map with parallel tracks. Use the arrows below to step through stations."></svg></div>
+      <div class="map-foot"><span>Click any station · six parallel tracks, one per area of work</span><span>Stations in build order · timing approximate</span></div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <p class="eyebrow">Explore My</p>
+    <h2 class="title">Skills</h2>
+    <div class="skills" id="skillsGrid"></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <p class="eyebrow">Browse My Recent</p>
+    <h2 class="title">Projects</h2>
+    <div class="receipts">
+      <article class="receipt">
+        <div class="head"><span>TXN · UPI-SWITCH</span><span class="chip building">BUILDING</span></div>
+        <h3>UPI Switch</h3>
+        <p class="sub">Processes UPI transactions through a direct NPCI integration.</p>
+        <hr class="perf">
+        <div class="kv"><span>Flows</span><b>Pay · Collect · AutoPay</b></div>
+        <div class="kv"><span>Guarantees</span><b>Idempotency, lifecycle state</b></div>
+        <div class="kv"><span>Built to</span><b>NPCI settlement &amp; recon</b></div>
+        <div class="kv"><span>Stack</span><b>Java · microservices</b></div>
+        <div class="total"><span>Integration</span><b>Direct NPCI</b></div>
+      </article>
+      <article class="receipt">
+        <div class="head"><span>TXN · IDENTITY</span><span class="chip">ADOPTED</span></div>
+        <h3>Centralized Identity Suite</h3>
+        <p class="sub">A plug-and-play wrapper over third-party verification providers.</p>
+        <hr class="perf">
+        <div class="kv"><span>Pattern</span><b>Provider abstraction layer</b></div>
+        <div class="kv"><span>New provider</span><b>Minimal code changes</b></div>
+        <div class="kv"><span>Product changes</span><b>None to core systems</b></div>
+        <div class="kv"><span>Stack</span><b>Java · Spring Boot</b></div>
+        <div class="total"><span>Adopted by</span><b>Multiple Zoho products</b></div>
+      </article>
+      <article class="receipt">
+        <div class="head"><span>TXN · KYC-RISK</span><span class="chip">IN PRODUCTION</span></div>
+        <h3>KYC, Risk &amp; Underwriting</h3>
+        <p class="sub">RBI-compliant KYC, Video KYC, CKYCR, fraud checks and audit frameworks.</p>
+        <hr class="perf">
+        <div class="kv"><span>KYC efficiency</span><b>+85%</b></div>
+        <div class="kv"><span>Fraud detection accuracy</span><b>+80%</b></div>
+        <div class="kv"><span>Analyst productivity</span><b>+40–60%</b></div>
+        <div class="kv"><span>Audit transparency</span><b>+95%</b></div>
+        <div class="total"><span>Regions</span><b>India · US</b></div>
+      </article>
+      <article class="receipt">
+        <div class="head"><span>TXN · SIDE-PROJECT</span><span class="chip">LIVE</span></div>
+        <h3>Sports Prediction Platform</h3>
+        <p class="sub">Private groups predict cricket, football, basketball and badminton results.</p>
+        <hr class="perf">
+        <div class="kv"><span>Scoring</span><b>Category-based + bonuses</b></div>
+        <div class="kv"><span>Leaderboards</span><b>Real-time</b></div>
+        <div class="kv"><span>Groups</span><b>Moderators · invite links</b></div>
+        <div class="kv"><span>Stack</span><b>Django · Python · JS</b></div>
+        <div class="total"><span>Power Play</span><b>3× multiplier</b></div>
+        <!-- EDIT: point these at the repo and the live Render URL -->
+        <div class="links"><a class="btn" href="https://github.com/Neelamegam2000" target="_blank" rel="noopener">GitHub</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Get in Touch</p>
+    <h2 class="title">Contact Me</h2>
+    <div class="contact">
+      <a href="mailto:vmneelamegam@gmail.com"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5zm2 2v.3l7 4.7 7-4.7V7H5zm14 2.7-7 4.6-7-4.6V17h14V9.7z"/></svg>vmneelamegam@gmail.com</a>
+      <a href="https://www.linkedin.com/in/neelamegam-v" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.65-1.61-2.65-1.62 0-1.86 1.26-1.86 2.56v4.93h-4v-11z"/></svg>LinkedIn</a>
+      <a href="https://github.com/Neelamegam2000" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <ul><li><a href="#about">About</a></li><li><a href="#journey">Journey</a></li><li><a href="#skills">Skills</a></li><li><a href="#projects">Projects</a></li><li><a href="#contact">Contact</a></li></ul>
+    <small>© <span id="yr"></span> Neelamegam V · Chennai, India</small>
+  </div>
+</footer>
+
+<button class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const YEARS = Math.floor((Date.now() - new Date(2021, 9, 1)) / (365.25 * 864e5));
+  $('yrs').textContent = YEARS + '+'; $('yr').textContent = new Date().getFullYear();
+
+  /* nav + theme */
+  $('burger').addEventListener('click', () => { const o = $('nav').classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); });
+  $('menu').addEventListener('click', e => { if (e.target.tagName === 'A') $('nav').classList.remove('open'); });
+  $('theme').addEventListener('click', () => {
+    const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', r.dataset.theme); } catch (e) {}
+  });
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+
+  /* ---------- roadmap data ---------- */
+  const LINES = [
+    {id:'kyc',  name:'Identity & KYC',     c:'--l-kyc',  y:92,  st:[
+      [300,'US KYC','Trainee · Oct 2021 – Apr 2022','Built the US-specific KYC features as a trainee, using config-driven regional customization so a new region is mostly configuration, not code.','Config-driven','regional KYC'],
+      [415,'India KYC','Member Technical Staff · from May 2022','Led the India-specific KYC build on my own, which took KYC support to two regions: India and the US.','2 regions','India + US'],
+      [530,'KYC tool · RBAC','KYC platform','Built core KYC tool modules with role-based access control for admin pages and analyst workflows, then added transaction-monitoring support.','RBAC','admin + analyst workflows'],
+      [645,'Video KYC','KYC platform','Built an RBI-compliant Video KYC (VKYC) tool for remote customer verification.','RBI','compliant'],
+      [760,'VKYC Audit','KYC platform','Built a VideoKYC Audit Portal that cross-links internal KYC data with video-KYC documents, which made analyst audits much faster.','Faster','analyst audits'],
+      [870,'CKYCR','Compliance','Integrated the Central KYC Registry over SFTP and API to create, update, search, upload, download and deactivate records, in line with RBI. Auto pre-fill and document retrieval raised daily merchant onboarding.','+40–60%','analyst productivity'],
+      [975,'Identity Suite','Platform','Built a Centralized Identity Suite, a plug-and-play wrapper over third-party verification providers. Zoho products adopt KYC without changing their core, and a new provider plugs in with minimal code.','Multiple','Zoho products adopted it']]},
+    {id:'risk', name:'Fraud & Risk',       c:'--l-risk', y:158, st:[
+      [500,'FRI & MNRL','Fraud','Integrated FRI and MNRL to check mobile numbers against revocation and fraud databases, so high-risk and fraudulent merchants are flagged early in onboarding.','Early','fraud flags at onboarding'],
+      [650,'Auto-verify engine','KYC automation','Designed a data comparison and auto-verification engine with change highlighting and notifications. It also cut Video KYC processing time.','+85%','KYC efficiency'],
+      [800,'Risk scoring','Underwriting','Built a risk scoring engine on anomaly-detection ML models from cross-functional teams, strengthening fraud detection during merchant underwriting.','+80%','fraud detection accuracy'],
+      [925,'Txn monitoring','Risk operations','Added transaction-monitoring support to the KYC and risk-review platform.','Live','monitoring support']]},
+    {id:'plat', name:'Platform frameworks', c:'--l-plat', y:224, st:[
+      [560,'Permissions','Platform framework','Engineered a customizable permission framework that gives fine-grained, context-aware access control over merchant data, reviews, documents and risk operations.','Fine-grained','context-aware access'],
+      [720,'History','Platform framework','Designed a History Framework that records table changes automatically based on configuration, so compliance can trace back any change.','Config-driven','change history'],
+      [880,'Timeline','Platform framework','Built a Timeline Framework that captures merchant and analyst actions, giving traceable records and immutable timelines across KYC and fraud workflows.','+95%','audit transparency']]},
+    {id:'upi',  name:'Payments · UPI',     c:'--l-upi',  y:290, st:[
+      [690,'Unified Payments','Zoho Payments','Building backend microservices for Zoho\'s Unified Payment System, with a focus on secure, low-latency, fault-tolerant and scalable REST APIs.','Low-latency','fault-tolerant APIs'],
+      [880,'UPI Switch','Now','Developing a UPI Switch in Java with direct NPCI integration. It powers Pay, Collect and AutoPay mandate flows, with transaction routing, idempotency and lifecycle state management built to NPCI settlement and reconciliation specs.','Direct','NPCI integration'],
+      [985,'AutoPay','Now','Mandate (AutoPay) flows on the UPI Switch for recurring payments, alongside Pay and Collect.','3 flows','Pay · Collect · AutoPay']]},
+    {id:'ops',  name:'DevOps & Quality',   c:'--l-ops',  y:356, st:[
+      [360,'Build server','DevOps','Developed a Docker-based build server for release automation, handling builds, metadata migration and build-status tracking for the team.','Automated','release builds'],
+      [520,'Daily CI','Quality','Automated daily build verification with Docker-based CI/CD pipelines.','Daily','build verification'],
+      [680,'Test recorder','Quality','Built an in-house test-recording framework that removed manual regression testing and made bugs faster to find.','Zero','manual regression testing'],
+      [840,'Monitoring','Reliability','Refactored and modularized legacy code to cut operating costs, added production monitoring and critical-log handling for fast debugging, and built a frontline support tool.','Lower','operating costs']]},
+    {id:'ai',   name:'AI',                 c:'--l-ai',   y:422, st:[
+      [820,'RAG assistant','AI & knowledge','Co-developed a retrieval-augmented generation (RAG) assistant over internal KYC procedures and SOPs. Analysts and engineers get fast answers with their sources, and spend less time searching documentation.','Source-grounded','answers over SOPs'],
+      [960,'AI-assisted dev','AI','Used AI-assisted development to build and ship the Sports Prediction Platform. Also familiar with AI agents.','Shipped','with AI-assisted dev']]}
+  ];
+  const JX = 150, JY = 257, NOW = 1040, END = 1150;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const NS = 'http://www.w3.org/2000/svg', map = $('map');
+  const el = (tag, attrs = {}, parent = map) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+  const flat = []; // all stations in order for stepping
+  const groups = {};
+  function draw() {
+    map.innerHTML = '';
+    // axis
+    const ax = el('g', {class: 'axis'});
+    [[JX, 'OCT 2021'], [420, 'MAY 2022 · MTS']].forEach(([x, t]) => { el('line', {x1: x, y1: 40, x2: x, y2: 446}, ax).style.strokeDasharray = '2 6'; el('text', {x: x + 6, y: 456}, ax).textContent = t; });
+    const now = el('g', {class: 'now'});
+    el('line', {x1: NOW, y1: 34, x2: NOW, y2: 446}, now);
+    el('text', {x: NOW, y: 26, 'text-anchor': 'middle'}, now).textContent = 'NOW';
+    el('text', {x: END + 4, y: 26, 'text-anchor': 'end'}, now).textContent = 'NEXT →';
+
+    LINES.forEach(L => {
+      const g = el('g', {'data-line': L.id}); groups[L.id] = g;
+      const col = css(L.c);
+      const d = `M${JX},${JY} C${JX + 70},${JY} ${JX + 60},${L.y} ${JX + 130},${L.y} L${NOW},${L.y}`;
+      el('path', {d, class: 'trk', stroke: col}, g);
+      el('path', {d: `M${NOW},${L.y} C${NOW + 70},${L.y} ${END - 60},${JY} ${END},${JY}`, class: 'trk-future', stroke: col}, g);
+      // train
+      const tr = el('rect', {class: 'train', width: 18, height: 8, rx: 4, x: -9, y: -4, fill: col}, g);
+      const am = el('animateMotion', {dur: (16 + LINES.indexOf(L) * 3) + 's', repeatCount: 'indefinite', rotate: 'auto', path: d}, tr);
+      L.st.forEach(([x, name, when, body, big, small], i) => {
+        const s = el('g', {class: 'stn', tabindex: 0, role: 'button', 'aria-label': name}, g);
+        s.style.color = col;
+        el('circle', {cx: x, cy: L.y, r: 7.5, stroke: col}, s);
+        el('text', {x, y: L.y - 16}, s).textContent = name;
+        const item = {L, i, name, when, body, big, small, node: s, col};
+        flat.push(item);
+        s.addEventListener('click', () => select(flat.indexOf(item)));
+        s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(flat.indexOf(item)); } });
+      });
+    });
+    // origin + junction + terminus
+    el('path', {d: `M60,${JY} L${JX},${JY}`, class: 'trk', stroke: css('--ink')});
+    const o = el('g', {class: 'hub'}); el('circle', {cx: 60, cy: JY, r: 9}, o); el('text', {x: 60, y: JY - 36, 'text-anchor': 'middle'}, o).textContent = 'Velammal CSE';
+    el('text', {x: 60, y: JY - 21, 'text-anchor': 'middle', style: 'font-weight:400;font-size:10.5px;fill:var(--ink-3)'}, o).textContent = '2018 – 2022';
+    const j = el('g', {class: 'hub'}); el('circle', {cx: JX, cy: JY, r: 12}, j); el('text', {x: JX, y: JY + 32, 'text-anchor': 'middle'}, j).textContent = 'Zoho Payments';
+    const t = el('g', {class: 'hub'}); el('circle', {cx: END, cy: JY, r: 12, style: 'stroke-dasharray:4 4'}, t);
+    el('text', {x: END + 4, y: JY + 34, 'text-anchor': 'end'}, t).textContent = 'Next stop:';
+    el('text', {x: END + 4, y: JY + 50, 'text-anchor': 'end', style: 'fill:var(--accent)'}, t).textContent = 'your team';
+  }
+  draw();
+
+  /* legend filter */
+  let filter = null;
+  LINES.forEach(L => {
+    const b = document.createElement('button');
+    b.innerHTML = `<i style="background:var(${L.c})"></i>${L.name}`;
+    b.addEventListener('click', () => {
+      filter = filter === L.id ? null : L.id;
+      [...$('legend').children].forEach(x => x.classList.toggle('on', x === b && filter));
+      LINES.forEach(M => groups[M.id].classList.toggle('dim', filter && M.id !== filter));
+      if (filter) select(flat.findIndex(f => f.L.id === filter));
+    });
+    $('legend').appendChild(b);
+  });
+
+  /* detail panel */
+  let cur = 0;
+  function select(k) {
+    cur = (k + flat.length) % flat.length;
+    flat.forEach(f => f.node.classList.remove('sel'));
+    const f = flat[cur]; f.node.classList.add('sel');
+    $('detail').innerHTML = `
+      <div class="stepper"><button id="prev" aria-label="Previous station">←</button><button id="next" aria-label="Next station">→</button></div>
+      <div><span class="tag"><i style="background:${f.col}"></i>${f.L.name} · stop ${f.i + 1} of ${f.L.st.length}</span>
+      <h3>${f.name}</h3><p class="mono" style="font-size:.78rem;color:var(--ink-3);margin-bottom:8px">${f.when}</p><p>${f.body}</p></div>
+      <div class="impact"><b style="color:${f.col}">${f.big}</b><span>${f.small}</span></div>`;
+    $('prev').onclick = () => select(cur - 1);
+    $('next').onclick = () => select(cur + 1);
+  }
+  select(0);
+
+  /* ---------- skills ---------- */
+  const tick = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>';
+  const SKILLS = [
+    ['Backend Development', [['Java','Production'],['Spring Boot','Production'],['Java EE','Production'],['REST APIs','Production'],['Python','Side projects'],['Django','Side projects'],['SQL','Production'],['JavaScript','Side projects']]],
+    ['Data, Messaging & DevOps', [['PostgreSQL','Production'],['MySQL','Production'],['MongoDB','Production'],['Kafka','Production'],['Redis','Production'],['Docker','Production'],['CI/CD','Production'],['Gradle · Git · Tomcat','Production']]],
+    ['Architecture', [['Microservices','Production'],['Distributed Systems','Production'],['LLD / HLD','Owner'],['Database Design','Production'],['Idempotency & State','UPI Switch'],['Audit Frameworks','Built in-house']]],
+    ['Domains & AI', [['UPI / NPCI','Production'],['KYC · VKYC · CKYCR','Production'],['Fraud & Risk Underwriting','Production'],['AML / RBI Compliance','Production'],['RAG · LLM Integration','Production'],['AI Agents','Familiar']]]
+  ];
+  $('skillsGrid').innerHTML = SKILLS.map(([h, items]) =>
+    `<div class="box"><h3>${h}</h3><div class="skill-grid">${items.map(([n, l]) => `<div class="skill">${tick}<div><b>${n}</b><span>${l}</span></div></div>`).join('')}</div></div>`).join('');
+
+  /* redraw map colours on theme change */
+  new MutationObserver(() => { flat.length = 0; draw(); if (filter) LINES.forEach(M => groups[M.id].classList.toggle('dim', M.id !== filter)); select(cur); })
+    .observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+})();
+</script>
+</body>
+</html>
